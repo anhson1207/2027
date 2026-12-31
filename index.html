@@ -7,10 +7,10 @@
 <title>致陈姿柔 · 2027新年快乐</title>
 <meta name="description" content="致陈姿柔：愿你在2027年新年快乐、幸福常伴、好运连连。">
 <link rel="preload" href="firework-cn.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=girl-hint">
+<link rel="stylesheet" href="style.css?v=tap-to-start">
 </head>
 <body>
-<main id="stage" aria-label="河内西湖的跨年烟花">
+<main id="stage" class="waiting" aria-label="河内西湖的跨年烟花">
   <div class="scene" id="scene"></div>
   <div class="scene-shade"></div>
   <canvas id="sky" aria-label="夜空中的烟花"></canvas>
@@ -25,6 +25,10 @@
   <section id="greeting" class="greeting visually-hidden" aria-live="polite" hidden>
     <div id="greeting-content"></div>
   </section>
+  <div id="entry-invitation" class="entry-invitation">
+    <p><span class="invitation-first">轻轻点一下</span><span class="invitation-main">画面中的女孩吧</span></p>
+  </div>
+  <button type="button" id="girl-target" class="girl-target" aria-label="轻轻点一下画面中的女孩吧" aria-describedby="entry-invitation"></button>
   <button type="button" id="girl-hint" class="girl-hint">轻轻点一下画面中的女孩吧</button>
   <div class="bottom" id="bottom">
     <div class="caption" id="hint"><span class="live-dot"></span> 轻触天空，开启声音并点亮更多烟花</div>
@@ -36,6 +40,6 @@
   </div>
   <noscript>请启用 JavaScript 以观看烟花表演。</noscript>
 </main>
-<script src="main.js?v=girl-surprise"></script>
+<script src="main.js?v=tap-to-start"></script>
 </body>
 </html>

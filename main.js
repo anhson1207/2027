@@ -9,7 +9,8 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=0,H=0,dpr=1,scale=1,playing=false,muted=false,particles=[],rockets=[],flash=[],last=0,startTime=0,nextLaunch=0,greetAt=0,wishIndex=0,elapsed=0,reflectionTimer,nextGrand=0,waveIndex=0,frameMean=16.7,grandSide=0,activeBooms=0,grandAt=-1e6,grandX=.5;
 const rand=(a,b)=>a+Math.random()*(b-a),choose=a=>a[Math.floor(Math.random()*a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),tau=Math.PI*2;
 let formation=[], outgoing=[], formationAt=0, formationIndex=-1, formationSize=0, formationIntro=true;
-let lastGirlSurprise=-Infinity;
+let lastGirlSurprise=-Infinity,openingStarted=false;
+const girlTarget=$('#girl-target');
 const dotSprites=new Map();
 const colors=[
  [[255,191,75],[255,235,170],[255,244,220]],
@@ -487,18 +488,20 @@ function showNext(t){
 }
 function begin(){
  if(!muted)initAudio();
- playing=true;stage.classList.add('playing');
+ playing=true;stage.classList.remove('waiting');stage.classList.add('playing','opening-started');
+ if(girlTarget)girlTarget.hidden=true;
  greeting.hidden=false;wishIndex=1;startTime=performance.now();greetAt=startTime+10400;
  particles=[];rockets=[];flash=[];formation=[];outgoing=[];ctx.clearRect(0,0,W,H);lightCtx.clearRect(0,0,W,H);depthCtx.clearRect(0,0,W,H);
- nextLaunch=startTime+1120;nextGrand=startTime+5200;waveIndex=0;grandSide=0;grandAt=-1e6;frameMean=16.7;lastGirlSurprise=-Infinity;
- makeFormation(true,-1,startTime);
+ nextLaunch=startTime+1900;nextGrand=startTime+6200;waveIndex=0;grandSide=0;grandAt=-1e6;frameMean=16.7;lastGirlSurprise=-Infinity;
+ makeFormation(true,-1,startTime,false);
+ triggerGirlSurprise();
  syncAudioUI();replay.hidden=false;
 }
 replay.addEventListener('click',begin);
 // On touch screens, activation may only be granted at pointerup/touchend/click.
  // Allow any genuine page interaction to unlock the sound, without an intro overlay.
 function unlockOnGesture(e){
- if(e.target.closest?.('#sound'))return;
+ if(!playing||e.target.closest?.('#sound'))return;
  if(e.isTrusted)unlockAudio();
 }
 for(const event of ['pointerdown','pointerup','touchend','click','keydown']){
@@ -510,15 +513,20 @@ stage.addEventListener('click',e=>{
  const rect=stage.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
  // The photograph is center-cropped on every screen; allow taps on her head or shoulders.
  const halfWidth=Math.max(46,Math.min(W*.31,H*.145));
- if(y>=H*.73&&Math.abs(x-W*.5)<=halfWidth)triggerGirlSurprise();
+ if(playing&&y>=H*.73&&Math.abs(x-W*.5)<=halfWidth)triggerGirlSurprise();
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(audio)audio.suspend().catch(()=>{})}else if(!muted)initAudio()});
-window.addEventListener('pageshow',()=>{if(!muted)initAudio()});
-window.addEventListener('focus',()=>{if(!muted&&!document.hidden)initAudio()});
-// Ask for sound immediately, independently of the font and visual loading.
-// Browsers that require user activation will use the existing first-tap listeners.
-initAudio();
-// Let the site immediately come alive, without an opening screen or a start button.
-// A blocked sound context never queues shells for later playback.
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(audio)audio.suspend().catch(()=>{})}else if(openingStarted&&!muted)initAudio()});
+window.addEventListener('pageshow',()=>{if(openingStarted&&!muted)initAudio()});
+window.addEventListener('focus',()=>{if(openingStarted&&!muted&&!document.hidden)initAudio()});
+// Preload the greeting font without starting sound, fireworks or the greeting clock.
 const loadChinese=document.fonts?document.fonts.load('700 48px "Firework CJK"').catch(()=>{}):Promise.resolve();
-loadChinese.then(()=>{if(!playing)begin()});
+function startFromGirl(){
+ if(openingStarted||playing)return;
+ openingStarted=true;
+ stage.classList.add('opening-started');
+ if(girlTarget)girlTarget.hidden=true;
+ // Start Web Audio synchronously in this real click/tap for mobile browser permissions.
+ muted=false;initAudio();
+ loadChinese.then(()=>{if(!playing)begin()});
+}
+girlTarget?.addEventListener('click',startFromGirl);

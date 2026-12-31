@@ -40,3 +40,18 @@
 @media(max-width:650px){.girl-hint{top:65.1%;font-size:16px;letter-spacing:.035em;padding:10px 8px}}
 @media(max-width:340px){.girl-hint{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.girl-hint{transition:none}}
+
+/* Calm, photographic invitation: nothing plays until the girl is tapped. */
+.entry-invitation{position:absolute;z-index:6;top:36%;left:50%;width:94%;max-width:1050px;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:1;visibility:visible;transition:opacity .65s ease,transform .65s ease,visibility .65s; font-family:"Girl Hint CJK","PingFang SC","Microsoft YaHei",sans-serif;font-weight:400}
+.entry-invitation p{margin:0;font-size:clamp(36px,6.5vw,90px);line-height:1.45;letter-spacing:.025em;filter:drop-shadow(0 4px 24px rgba(0,0,0,.55))}
+.entry-invitation span{display:block;color:#ffdfaa;background:linear-gradient(175deg,#fff9e8 4%,#ffe5b2 42%,#e7b16a 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.entry-invitation .invitation-first{font-size:.76em;letter-spacing:.09em;margin-bottom:.12em}
+.entry-invitation .invitation-main{white-space:nowrap}
+.girl-target{position:absolute;z-index:8;left:50%;transform:translateX(-50%);top:72%;bottom:0;width:clamp(92px,29vh,61vw);border:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:32px 32px 4px 4px;outline-offset:2px}
+.waiting .bottom{visibility:hidden;opacity:0;pointer-events:none}
+.waiting .scene{filter:brightness(.96) saturate(.94)}
+.opening-started .entry-invitation,.playing .entry-invitation{opacity:0;visibility:hidden;transform:translate(-50%,-46%)}
+.playing .girl-target{display:none}
+@media(max-width:650px){.entry-invitation{top:35%;width:96%}.entry-invitation p{font-size:clamp(29px,9.9vw,55px);line-height:1.5}.entry-invitation .invitation-first{font-size:.85em}.girl-target{width:65vw;top:72%}}
+@media(max-height:520px) and (orientation:landscape){.entry-invitation{top:34%}.entry-invitation p{font-size:clamp(29px,7.6vh,49px)}.girl-target{top:69%}}
+@media(prefers-reduced-motion:reduce){.entry-invitation{transition:none}}
