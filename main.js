@@ -34,14 +34,22 @@ function prepareShellSounds(){
  shellBytes.forEach((promise,i)=>promise.then(bytes=>bytes?audio.decodeAudioData(bytes.slice(0)):null).then(buffer=>{if(buffer)shellBuffers[i]=buffer}).catch(()=>{}));
 }
 
+function resumeAudio(){
+ if(!audio||muted)return;
+ if(audio.state==='running'){syncAudioUI();return}
+ // A suspended autoplay request can remain pending until a real gesture.
+ // Do not let that pending promise prevent another request on a genuine tap.
+ try{audio.resume().then(syncAudioUI).catch(syncAudioUI)}catch{syncAudioUI()}
+}
 function initAudio(){
- if(audio){if(!muted)audio.resume().then(syncAudioUI).catch(syncAudioUI);return}
- const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
- audio=new AC();master=audio.createGain();master.gain.value=muted?0:.69;compressor=audio.createDynamicsCompressor();compressor.threshold.value=-9;compressor.knee.value=14;compressor.ratio.value=3.5;compressor.attack.value=.012;compressor.release.value=.25;master.connect(compressor);compressor.connect(audio.destination);
+ if(audio){resumeAudio();return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC){syncAudioUI();return}
+ try{audio=new AC()}catch{syncAudioUI();return}
+ master=audio.createGain();master.gain.value=muted?0:.69;compressor=audio.createDynamicsCompressor();compressor.threshold.value=-9;compressor.knee.value=14;compressor.ratio.value=3.5;compressor.attack.value=.012;compressor.release.value=.25;master.connect(compressor);compressor.connect(audio.destination);
  noise=audio.createBuffer(1,audio.sampleRate*4,audio.sampleRate);
  let data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
  audio.addEventListener('statechange',syncAudioUI);
- if(!muted)audio.resume().then(syncAudioUI).catch(syncAudioUI);prepareShellSounds();syncAudioUI();
+ resumeAudio();prepareShellSounds();syncAudioUI();
 }
 function route(node,x){if(audio.createStereoPanner){const pan=audio.createStereoPanner();pan.pan.value=clamp((x/W-.5)*1.7,-.8,.8);node.connect(pan);pan.connect(master)}else node.connect(master)}
 function launchSound(x){
@@ -86,11 +94,11 @@ function crowdAmbience(){
 }
 function syncAudioUI(){
  const audible=!!audio&&audio.state==='running'&&!muted;
- const label=audible?'关闭声音':'开启声音';
+ const label=audible?'关闭声音':muted?'开启声音':'轻触开启声音';
  soundBtn.classList.toggle('is-muted',!audible);
  soundBtn.setAttribute('aria-pressed',String(audible));
  soundBtn.setAttribute('aria-label',label);soundBtn.title=label;soundLabel.textContent=label;
- hint.innerHTML='<span class="live-dot"></span> '+(audible?'烟花自动绽放 · 轻触天空，点亮更多烟花':'烟花自动绽放 · 轻触天空或开启声音');
+ hint.innerHTML='<span class="live-dot"></span> '+(audible?'烟花自动绽放 · 轻触天空，点亮更多烟花':muted?'烟花自动绽放 · 声音已关闭':'烟花自动绽放 · 轻触任意位置开启声音');
  if(audible)crowdAmbience();
 }
 function toggleSound(){
@@ -447,10 +455,22 @@ function begin(){
  syncAudioUI();replay.hidden=false;
 }
 replay.addEventListener('click',begin);
-stage.addEventListener('pointerdown',e=>{if(!e.target.closest('#sound'))unlockAudio()},true);
-stage.addEventListener('keydown',e=>{if(!e.target.closest('#sound'))unlockAudio()},true);
+// On touch screens, activation may only be granted at pointerup/touchend/click.
+ // Allow any genuine page interaction to unlock the sound, without an intro overlay.
+function unlockOnGesture(e){
+ if(e.target.closest?.('#sound'))return;
+ if(e.isTrusted)unlockAudio();
+}
+for(const event of ['pointerdown','pointerup','touchend','click','keydown']){
+ document.addEventListener(event,unlockOnGesture,{capture:true,passive:true});
+}
 canvas.addEventListener('pointerdown',e=>{if(!playing)return;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if(y<H*.66)addRocket(clamp(x,W*.06,W*.94),clamp(y,H*.07,H*.56),choose(colors),choose(['peony','crackle','willow','ring','palm']),true)});
-document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden)audio.suspend().catch(()=>{});else if(playing&&!muted)audio.resume().then(syncAudioUI).catch(syncAudioUI)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(audio)audio.suspend().catch(()=>{})}else if(!muted)initAudio()});
+window.addEventListener('pageshow',()=>{if(!muted)initAudio()});
+window.addEventListener('focus',()=>{if(!muted&&!document.hidden)initAudio()});
+// Ask for sound immediately, independently of the font and visual loading.
+// Browsers that require user activation will use the existing first-tap listeners.
+initAudio();
 // Let the site immediately come alive, without an opening screen or a start button.
 // A blocked sound context never queues shells for later playback.
 const loadChinese=document.fonts?document.fonts.load('700 48px "Firework CJK"').catch(()=>{}):Promise.resolve();
