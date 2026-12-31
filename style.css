@@ -31,3 +31,12 @@
 .visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
 
 #letter-depth{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}#light-sky{z-index:5}
+
+/* A quiet invitation, positioned just above the girl; only when audio is waiting for a tap. */
+@font-face{font-family:"Girl Hint CJK";src:url("girl-hint.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+.girl-hint{position:absolute;z-index:6;top:65.8%;left:50%;transform:translate(-50%,-42%);max-width:94%;padding:10px 14px;border:0;border-radius:16px;background:transparent;color:#fff0d3;font-family:"Girl Hint CJK","PingFang SC","Microsoft YaHei",sans-serif;font-size:clamp(14px,1.35vw,18px);font-weight:400;letter-spacing:.065em;white-space:nowrap;text-shadow:0 1px 5px #02040d,0 2px 12px #02040d,0 0 22px #ffc6786c;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .65s ease,transform .65s ease,visibility .65s}
+.needs-audio.playing .girl-hint{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%)}
+.girl-hint:hover{color:#fff9e9}
+@media(max-width:650px){.girl-hint{top:65.1%;font-size:16px;letter-spacing:.035em;padding:10px 8px}}
+@media(max-width:340px){.girl-hint{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.girl-hint{transition:none}}

@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const stage=$('#stage'),canvas=$('#sky'),ctx=canvas.getContext('2d',{alpha:true}),greeting=$('#greeting'),soundBtn=$('#sound'),replay=$('#replay'),full=$('#full'),hint=$('#hint'),reflection=$('#reflection');
 const lightCanvas=$('#light-sky'), lightCtx=lightCanvas.getContext('2d',{alpha:true}),depthCanvas=$('#letter-depth'),depthCtx=depthCanvas.getContext('2d',{alpha:true});
 const depthMask=document.createElement('canvas'),maskCtx=depthMask.getContext('2d');
-const soundLabel=$('#sound-label');
+const soundLabel=$('#sound-label'),girlHint=$('#girl-hint');
 const cnFont = 'Firework CJK, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=0,H=0,dpr=1,scale=1,playing=false,muted=false,particles=[],rockets=[],flash=[],last=0,startTime=0,nextLaunch=0,greetAt=0,wishIndex=0,elapsed=0,reflectionTimer,nextGrand=0,waveIndex=0,frameMean=16.7,grandSide=0,activeBooms=0,grandAt=-1e6,grandX=.5;
@@ -94,11 +94,12 @@ function crowdAmbience(){
 }
 function syncAudioUI(){
  const audible=!!audio&&audio.state==='running'&&!muted;
+ stage.classList.toggle('needs-audio',!audible&&!muted);
  const label=audible?'关闭声音':muted?'开启声音':'轻触开启声音';
  soundBtn.classList.toggle('is-muted',!audible);
  soundBtn.setAttribute('aria-pressed',String(audible));
  soundBtn.setAttribute('aria-label',label);soundBtn.title=label;soundLabel.textContent=label;
- hint.innerHTML='<span class="live-dot"></span> '+(audible?'烟花自动绽放 · 轻触天空，点亮更多烟花':muted?'烟花自动绽放 · 声音已关闭':'烟花自动绽放 · 轻触任意位置开启声音');
+ hint.innerHTML='<span class="live-dot"></span> '+(audible?'烟花自动绽放 · 轻触天空，点亮更多烟花':muted?'烟花自动绽放 · 声音已关闭':'烟花自动绽放');
  if(audible)crowdAmbience();
 }
 function toggleSound(){
@@ -115,6 +116,7 @@ function unlockAudio(){
  syncAudioUI();
 }
 soundBtn.addEventListener('click',toggleSound);
+girlHint?.addEventListener('click',unlockAudio);
 if(!document.fullscreenEnabled&&!stage.webkitRequestFullscreen)full.hidden=true;
 full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else if(stage.webkitRequestFullscreen)stage.webkitRequestFullscreen()}catch{}});
 document.addEventListener('fullscreenchange',()=>{const active=!!document.fullscreenElement;full.title=active?'退出全屏':'全屏';full.setAttribute('aria-label',full.title)});
