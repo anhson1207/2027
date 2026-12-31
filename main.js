@@ -9,6 +9,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W=0,H=0,dpr=1,scale=1,playing=false,muted=false,particles=[],rockets=[],flash=[],last=0,startTime=0,nextLaunch=0,greetAt=0,wishIndex=0,elapsed=0,reflectionTimer,nextGrand=0,waveIndex=0,frameMean=16.7,grandSide=0,activeBooms=0,grandAt=-1e6,grandX=.5;
 const rand=(a,b)=>a+Math.random()*(b-a),choose=a=>a[Math.floor(Math.random()*a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),tau=Math.PI*2;
 let formation=[], outgoing=[], formationAt=0, formationIndex=-1, formationSize=0, formationIntro=true;
+let lastGirlSurprise=-Infinity;
 const dotSprites=new Map();
 const colors=[
  [[255,191,75],[255,235,170],[255,244,220]],
@@ -116,7 +117,7 @@ function unlockAudio(){
  syncAudioUI();
 }
 soundBtn.addEventListener('click',toggleSound);
-girlHint?.addEventListener('click',unlockAudio);
+girlHint?.addEventListener('click',triggerGirlSurprise);
 if(!document.fullscreenEnabled&&!stage.webkitRequestFullscreen)full.hidden=true;
 full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else if(stage.webkitRequestFullscreen)stage.webkitRequestFullscreen()}catch{}});
 document.addEventListener('fullscreenchange',()=>{const active=!!document.fullscreenElement;full.title=active?'退出全屏':'全屏';full.setAttribute('aria-label',full.title)});
@@ -163,6 +164,43 @@ function burst(x,y,palette,kind,big){
  reflection.style.background='radial-gradient(ellipse at '+(x/W*100)+'% 2%,rgba('+base.join(',')+','+(isGrand?.38:.25)+'),transparent 67%)';
  reflection.style.opacity=reduced?.17:isGrand?.77:.54;clearTimeout(reflectionTimer);reflectionTimer=setTimeout(()=>reflection.style.opacity=0,isGrand?680:260);
 }
+// One exclusive, oversized celebration shell when the viewer taps the girl.
+ // It is separate from the automatic schedule and reuses the realistic grand-shell audio.
+function triggerGirlSurprise(){
+ unlockAudio();
+ if(!playing)return;
+ const t=performance.now();
+ if(t-lastGirlSurprise<4800)return;
+ lastGirlSurprise=t;
+ const x=W*.5,y=H*.69;
+ rockets.push({x,y,sx:x,sy:y,tx:x,ty:H*.31,t:0,duration:.78,palette:gold,kind:'surprise',big:true,px:x,py:y});
+ launchSound(x);
+}
+function girlSurpriseBurst(x,y){
+ const quality=reduced?.53:clamp(25/frameMean,.62,1);
+ const maxP=reduced?2600:W<650?7200:12000;
+ if(particles.length>maxP-850)particles.splice(0,Math.max(0,particles.length-Math.floor(maxP*.78)));
+ // Fit the outer sphere to the width of a phone as well as to the desktop sky.
+ const radius=Math.min(W*.433,H*.325),power=radius*1.30/scale;
+ const warm=[[255,176,49],[255,225,140],[255,253,225]],rose=[[255,125,166],[255,184,194],[255,240,222]],rot=rand(0,tau);
+ const n=Math.floor(700*quality);
+ for(let i=0;i<n;i++){
+  const a=rot+i/n*tau+rand(-.016,.016),z=rand(-1,1),radial=Math.sqrt(1-z*z);
+  const v=power*(i%4===0?rand(.91,1.06):radial*rand(.68,1.08));
+  const c=i%6===0?warm[2]:i%3===0?warm[1]:warm[0];
+  makeParticle(x,y,a,v,c,rand(4.3,6.1),'grand',{drag:.985,gravity:58,width:rand(1.0,2.25),flicker:rand(.07,.33)});
+ }
+ // A smaller rosy-white chrysanthemum blooms inside the long gold willow.
+ const inner=Math.floor(165*quality);
+ for(let i=0;i<inner;i++){
+  const a=rot+i/inner*tau+rand(-.018,.018),v=power*rand(.30,.53);
+  makeParticle(x,y,a,v,choose(rose),rand(2.1,3.4),'grand',{drag:.979,gravity:51,width:rand(.9,1.75),flicker:rand(.12,.38)});
+ }
+ for(let i=0;i<Math.floor(95*quality);i++)makeParticle(x,y,rand(0,tau),power*rand(.05,.30),warm[2],rand(.65,1.5),'core',{width:rand(.75,1.75),gravity:34});
+ flash.push({x,y,age:0,color:warm[0],big:true,grand:true});boomSound(x,true,'grand');
+ reflection.style.background='radial-gradient(ellipse at 50% 2%,rgba(255,206,118,.48),transparent 68%)';
+ reflection.style.opacity=reduced?.2:.84;clearTimeout(reflectionTimer);reflectionTimer=setTimeout(()=>reflection.style.opacity=0,950);
+}
 function randomLaunch(big=false,lane=null){
  let x,y,edge;
  const k=lane===null?Math.floor(rand(0,7)):lane%7;
@@ -206,7 +244,7 @@ function draw(t){
   ctx.strokeStyle='rgba(255,166,58,.35)';ctx.lineWidth=5*scale;ctx.beginPath();ctx.moveTo(r.px,r.py);ctx.lineTo(r.x,r.y);ctx.stroke();
   ctx.strokeStyle='rgba(255,241,185,.95)';ctx.lineWidth=1.6*scale;ctx.beginPath();ctx.moveTo(r.px,r.py);ctx.lineTo(r.x,r.y);ctx.stroke();
   if(Math.random()<.85)makeParticle(r.x,r.y,rand(.3,2.8),rand(15,40),[255,168,66],rand(.25,.6),'trail',{gravity:85,width:.75});
-  if(u>=1){burst(r.tx,r.ty,r.palette,r.kind,r.big);rockets.splice(i,1)}
+  if(u>=1){if(r.kind==='surprise')girlSurpriseBurst(r.tx,r.ty);else burst(r.tx,r.ty,r.palette,r.kind,r.big);rockets.splice(i,1)}
  }
  // Soft colored halos illuminate the first few frames of a shell burst.
  for(let i=flash.length-1;i>=0;i--){
@@ -452,7 +490,7 @@ function begin(){
  playing=true;stage.classList.add('playing');
  greeting.hidden=false;wishIndex=1;startTime=performance.now();greetAt=startTime+10400;
  particles=[];rockets=[];flash=[];formation=[];outgoing=[];ctx.clearRect(0,0,W,H);lightCtx.clearRect(0,0,W,H);depthCtx.clearRect(0,0,W,H);
- nextLaunch=startTime+1120;nextGrand=startTime+5200;waveIndex=0;grandSide=0;grandAt=-1e6;frameMean=16.7;
+ nextLaunch=startTime+1120;nextGrand=startTime+5200;waveIndex=0;grandSide=0;grandAt=-1e6;frameMean=16.7;lastGirlSurprise=-Infinity;
  makeFormation(true,-1,startTime);
  syncAudioUI();replay.hidden=false;
 }
@@ -467,6 +505,13 @@ for(const event of ['pointerdown','pointerup','touchend','click','keydown']){
  document.addEventListener(event,unlockOnGesture,{capture:true,passive:true});
 }
 canvas.addEventListener('pointerdown',e=>{if(!playing)return;const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if(y<H*.66)addRocket(clamp(x,W*.06,W*.94),clamp(y,H*.07,H*.56),choose(colors),choose(['peony','crackle','willow','ring','palm']),true)});
+stage.addEventListener('click',e=>{
+ if(!e.isTrusted||e.target.closest?.('button'))return;
+ const rect=stage.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+ // The photograph is center-cropped on every screen; allow taps on her head or shoulders.
+ const halfWidth=Math.max(46,Math.min(W*.31,H*.145));
+ if(y>=H*.73&&Math.abs(x-W*.5)<=halfWidth)triggerGirlSurprise();
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(audio)audio.suspend().catch(()=>{})}else if(!muted)initAudio()});
 window.addEventListener('pageshow',()=>{if(!muted)initAudio()});
 window.addEventListener('focus',()=>{if(!muted&&!document.hidden)initAudio()});
