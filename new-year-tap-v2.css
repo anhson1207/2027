@@ -1,0 +1,60 @@
+@font-face{font-family:"Firework CJK";src:url("firework-cn.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+:root{color-scheme:dark;font-family:"Firework CJK","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#fff;--gold:#ffd99b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030817}button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #ffdc97;outline-offset:4px}button[hidden],[hidden]{display:none!important}
+#stage{position:relative;width:100%;height:100%;min-height:360px;isolation:isolate;overflow:hidden;background:linear-gradient(#020613,#08182a 69%,#111c25 69%,#040609)}
+.scene,.scene-shade,.vignette,#sky,#reflection{position:absolute;inset:0;pointer-events:none}
+.scene{background-image:url("west-lake-solo.png");background-position:center center;background-size:cover;filter:brightness(.86) saturate(.9);transition:filter 1.3s}
+.scene-shade{background:linear-gradient(180deg,rgba(0,2,12,.22),transparent 42%,transparent 76%,rgba(0,2,8,.55));}
+#sky{width:100%;height:100%;z-index:2;mix-blend-mode:screen;touch-action:none}
+#reflection{z-index:3;top:65%;bottom:0;opacity:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,201,112,.24),transparent 68%);mix-blend-mode:screen;transition:opacity .9s,background 1s}
+.vignette{z-index:3;background:radial-gradient(ellipse at 50% 43%,transparent 38%,rgba(0,0,8,.38) 100%);pointer-events:none}
+.top{position:absolute;z-index:7;left:clamp(16px,4vw,55px);right:clamp(16px,4vw,55px);top:max(22px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;color:rgba(255,247,235,.84);text-shadow:0 2px 10px #000;font-size:12px;font-weight:550;letter-spacing:.14em}
+.place{display:flex;gap:10px;align-items:center}.place span{white-space:nowrap}.place i{display:inline-block;width:3px;height:3px;border-radius:50%;background:#ffd99b;margin:0 7px 3px}.place svg{color:var(--gold)}.date span{color:#ffd99b}
+.welcome,.greeting{z-index:5;position:absolute;text-align:center;left:50%;transform:translate(-50%,-50%);width:min(94%,900px);top:38%;pointer-events:none}
+.welcome{transition:opacity .7s,transform .8s}.welcome.exit{opacity:0;transform:translate(-50%,-56%)}.eyebrow{display:flex;align-items:center;justify-content:center;gap:14px;text-transform:uppercase;letter-spacing:.26em;font-size:12px;color:#efc891;font-weight:500}.eyebrow span{height:1px;width:32px;background:linear-gradient(90deg,transparent,#d2a865)}.eyebrow span:last-child{transform:rotate(180deg)}
+.small-title{margin:18px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:clamp(24px,4vw,50px);font-weight:400;color:#f9e7c4;text-shadow:0 4px 28px #030514;letter-spacing:.025em}
+.year{font-family:Georgia,"Times New Roman",serif;font-size:clamp(100px,18vw,230px);font-weight:400;line-height:.95;letter-spacing:-.075em;margin:-.01em .06em .05em 0;color:#ffe7b1;background:linear-gradient(180deg,#fff8e7 2%,#ffdaa0 51%,#d18a3c 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 4px 25px #e0a56050)}
+.opening{font-size:clamp(15px,2vw,18px);color:#eee6da;margin:15px 0 25px;text-shadow:0 2px 8px #000;letter-spacing:.015em}
+.start{pointer-events:auto;border:1px solid #ffe0a2;border-radius:100px;background:linear-gradient(110deg,#efd093,#ffedbe 58%,#e8b86a);color:#291b10;padding:15px 27px;display:inline-flex;align-items:center;gap:12px;font-size:16px;font-weight:650;box-shadow:0 0 34px #d6a75e33,0 4px 24px #0005;transition:transform .25s,box-shadow .25s}.start:hover{transform:translateY(-2px);box-shadow:0 0 44px #ffd88b66}.start:active{transform:scale(.97)}
+.greeting{top:37%;max-width:1100px;text-shadow:0 2px 12px #050813,0 0 45px #020713;filter:drop-shadow(0 3px 12px #0008)}
+.greeting-content{animation:greet 5.8s both;will-change:opacity,transform}.greeting-content.intro{animation-duration:7.1s}.greeting-content .line{font-family:Georgia,"Times New Roman",serif;font-size:clamp(29px,5vw,68px);font-weight:400;color:#fff4cf;line-height:1.14;margin:0;letter-spacing:.01em}.greeting-content .wish{font-size:clamp(17px,2vw,24px);color:#fff3dd;line-height:1.6;margin:18px auto 0;max-width:760px;text-wrap:balance}.greeting-content .new-year{font-size:clamp(90px,15vw,185px);line-height:.99;color:#ffe5a7;letter-spacing:-.05em;font-family:Georgia,serif;font-weight:400;text-shadow:0 0 30px #ffba5f85,0 4px 15px #0009;margin:0}.greeting-content .en{font-size:11px;color:#ffedc7;text-transform:uppercase;letter-spacing:.35em;margin-bottom:14px}
+@keyframes greet{0%{opacity:0;transform:translateY(13px) scale(.98)}13%,76%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-12px) scale(1.02)}}
+.bottom{position:absolute;z-index:7;bottom:max(22px,env(safe-area-inset-bottom));left:clamp(16px,4vw,55px);right:clamp(16px,4vw,55px);display:flex;align-items:center;justify-content:space-between;gap:15px}.caption{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:450;color:#e9e4dc;text-shadow:0 2px 7px #000}.live-dot{display:inline-block;width:6px;height:6px;flex-shrink:0;border-radius:50%;background:#ffce89;box-shadow:0 0 12px #ffc47899}.controls{display:flex;gap:8px}.tool{display:flex;align-items:center;gap:7px;background:rgba(10,17,27,.5);backdrop-filter:blur(10px);border:1px solid rgba(255,240,218,.25);border-radius:100px;padding:10px 14px;font-size:12px;white-space:nowrap;transition:background .2s}.tool:hover{background:rgba(255,233,183,.17)}.tool svg{flex-shrink:0}.tool.is-muted .waves,.tool:not(.is-muted) .mute{display:none}
+.playing .scene{filter:brightness(1) saturate(.95)}.playing #sky{pointer-events:auto;cursor:crosshair}.playing .greeting{pointer-events:none}
+@media(max-width:650px){.top{font-size:10px;letter-spacing:.09em}.place{gap:6px}.place svg{width:15px}.place i{margin:0 4px 2px}.welcome,.greeting{top:36%}.eyebrow{font-size:10px;letter-spacing:.14em;gap:7px}.eyebrow span{width:20px}.opening{margin:13px 0 22px}.year{font-size:clamp(100px,28vw,170px)}.bottom{bottom:max(15px,env(safe-area-inset-bottom));flex-direction:column;gap:11px}.tool{padding:8px 12px;font-size:12px}.caption{font-size:12px;text-align:center}.scene{background-position:center center}.greeting-content .wish{padding:0 16px;margin-top:10px}}
+@media(max-height:520px) and (orientation:landscape){.welcome{top:44%}.year{font-size:110px}.small-title{font-size:26px;margin:5px 0 0}.eyebrow{font-size:10px}.opening{margin:6px 0 12px}.start{padding:10px 20px}.greeting{top:41%}.greeting-content .new-year{font-size:90px}.top{top:12px}.bottom{bottom:12px}}
+@media(prefers-reduced-motion:reduce){.greeting-content{animation-timing-function:linear}.welcome,.start{transition:none}}
+/* Keep the glow over the water and feather it into the photograph. */
+#reflection{top:75%;mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 45%,transparent 95%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 45%,transparent 95%)}
+
+#light-sky{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+
+#letter-depth{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}#light-sky{z-index:5}
+
+/* A quiet invitation, positioned just above the girl; only when audio is waiting for a tap. */
+@font-face{font-family:"Girl Hint CJK";src:url("girl-hint.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+.girl-hint{position:absolute;z-index:6;top:65.8%;left:50%;transform:translate(-50%,-42%);max-width:94%;padding:10px 14px;border:0;border-radius:16px;background:transparent;color:#fff0d3;font-family:"Girl Hint CJK","PingFang SC","Microsoft YaHei",sans-serif;font-size:clamp(14px,1.35vw,18px);font-weight:400;letter-spacing:.065em;white-space:nowrap;text-shadow:0 1px 5px #02040d,0 2px 12px #02040d,0 0 22px #ffc6786c;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .65s ease,transform .65s ease,visibility .65s}
+.needs-audio.playing .girl-hint{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,-50%)}
+.girl-hint:hover{color:#fff9e9}
+@media(max-width:650px){.girl-hint{top:65.1%;font-size:16px;letter-spacing:.035em;padding:10px 8px}}
+@media(max-width:340px){.girl-hint{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.girl-hint{transition:none}}
+
+/* Calm, photographic invitation: nothing plays until the girl is tapped. */
+.entry-invitation{position:absolute;z-index:6;top:36%;left:50%;width:94%;max-width:1050px;transform:translate(-50%,-50%);text-align:center;pointer-events:none;opacity:1;visibility:visible;transition:opacity .65s ease,transform .65s ease,visibility .65s; font-family:"Girl Hint CJK","PingFang SC","Microsoft YaHei",sans-serif;font-weight:400}
+.entry-invitation p{margin:0;font-size:clamp(36px,6.5vw,90px);line-height:1.45;letter-spacing:.025em;filter:drop-shadow(0 4px 24px rgba(0,0,0,.55))}
+.entry-invitation span{display:block;color:#ffdfaa;background:linear-gradient(175deg,#fff9e8 4%,#ffe5b2 42%,#e7b16a 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.entry-invitation .invitation-first{font-size:.76em;letter-spacing:.09em;margin-bottom:.12em}
+.entry-invitation .invitation-main{white-space:nowrap}
+.girl-target{position:absolute;z-index:8;left:50%;transform:translateX(-50%);top:72%;bottom:0;width:clamp(92px,29vh,61vw);border:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:32px 32px 4px 4px;outline-offset:2px}
+.waiting .bottom{visibility:hidden;opacity:0;pointer-events:none}
+.waiting .scene{filter:brightness(.96) saturate(.94)}
+.opening-started .entry-invitation,.playing .entry-invitation{opacity:0;visibility:hidden;transform:translate(-50%,-46%)}
+.playing .girl-target{display:none}
+@media(max-width:650px){.entry-invitation{top:35%;width:96%}.entry-invitation p{font-size:clamp(29px,9.9vw,55px);line-height:1.5}.entry-invitation .invitation-first{font-size:.85em}.girl-target{width:65vw;top:72%}}
+@media(max-height:520px) and (orientation:landscape){.entry-invitation{top:34%}.entry-invitation p{font-size:clamp(29px,7.6vh,49px)}.girl-target{top:69%}}
+@media(prefers-reduced-motion:reduce){.entry-invitation{transition:none}}
+
+/* Safety gate: the night sky stays completely still until the initial invitation is accepted. */
+#stage.waiting #sky,#stage.waiting #light-sky,#stage.waiting #letter-depth,#stage.waiting #reflection{visibility:hidden;pointer-events:none}
